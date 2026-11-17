@@ -1,0 +1,124 @@
+-- Clean up any past loop structures or listener threads cleanly first
+if _G.VoidTeleportConnectionBegan then _G.VoidTeleportConnectionBegan:Disconnect() _G.VoidTeleportConnectionBegan = nil end
+if _G.VoidTeleportConnectionEnded then _G.VoidTeleportConnectionEnded:Disconnect() _G.VoidTeleportConnectionEnded = nil end
+if _G.VoidWalkLoop then _G.VoidWalkLoop:Disconnect() _G.VoidWalkLoop = nil end
+
+local oldBridge = game.Workspace:FindFirstChild("LocalVoidWalkPart")
+if oldBridge then oldBridge:Destroy() end
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- ========================================================
+-- ⚙️ CONFIGURATION PARAMETERS (TUNED FROM SCREENSHOT)
+-- ========================================================
+local HEIGHT_V = -501 
+
+-- FIXED STATIC COORDINATES FOR THE B KEY
+local STATIC_X = -59
+local STATIC_Y = 2
+local STATIC_Z = 579
+
+local savedPositionCFrame = nil 
+local activeHotkey = nil 
+
+-- Tracks runtime coordinates for V key positioning dynamic layers
+local lockedDynamicX = 0
+local lockedDynamicZ = 0
+
+-- Build the invisible platform platform object container
+local AirPlatform = Instance.new("Part")
+AirPlatform.Name = "LocalVoidWalkPart"
+AirPlatform.Size = Vector3.new(35, 1, 35) -- Wide safe runway footprint
+AirPlatform.Transparency = 1             -- Completely invisible
+AirPlatform.CanCollide = true            -- Solid collision floor
+AirPlatform.Anchored = true              
+AirPlatform.Parent = game.Workspace
+
+print("[Xeno Master] Absolute Coordinate Dual Hotkey Script Activated!")
+
+-- ========================================================
+-- ⚡ HIGH-SPEED TRACKING LOOP
+-- ========================================================
+_G.VoidWalkLoop = RunService.PreRender:Connect(function()
+    local character = LocalPlayer.Character
+    local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+    
+    if rootPart and AirPlatform and AirPlatform.Parent then
+        if activeHotkey == Enum.KeyCode.B then
+            -- Wipe velocities to block sliding or falling forces entirely
+            rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+            
+            -- HARD LOCK: Force character to stay at the EXACT coordinates from your image
+            rootPart.CFrame = CFrame.new(STATIC_X, STATIC_Y + 3.5, STATIC_Z)
+            AirPlatform.Position = Vector3.new(STATIC_X, STATIC_Y, STATIC_Z)
+            
+        elseif activeHotkey == Enum.KeyCode.V then
+            rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            rootPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+            
+            -- Dynamic horizontal tracking for the deep void space
+            rootPart.CFrame = CFrame.new(lockedDynamicX, HEIGHT_V + 3.5, lockedDynamicZ)
+            AirPlatform.Position = Vector3.new(lockedDynamicX, HEIGHT_V, lockedDynamicZ)
+        else
+            -- Hide platform down out of range if not holding anything
+            AirPlatform.Position = Vector3.new(0, -9999, 0)
+        end
+    end
+end)
+
+-- ========================================================
+-- ⌨️ PC KEYBIND HOOK INPUTS
+-- ========================================================
+
+-- Trigger A: KEY PRESSED DOWN
+_G.VoidTeleportConnectionBegan = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end -- Blocks trigger if you are typing inside the chat bar
+    
+    if activeHotkey ~= nil then return end
+    
+    if input.KeyCode == Enum.KeyCode.B or input.KeyCode == Enum.KeyCode.V then
+        local character = LocalPlayer.Character
+        local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+        
+        if rootPart then
+            activeHotkey = input.KeyCode
+            
+            -- 💾 MEMORIZE CURRENT POSITION BEFORE TELEPORTING AWAY
+            savedPositionCFrame = rootPart.CFrame
+            
+            if input.KeyCode == Enum.KeyCode.B then
+                rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                rootPart.CFrame = CFrame.new(STATIC_X, STATIC_Y + 3.5, STATIC_Z)
+                print("⚡ Teleported to static spot: " .. tostring(STATIC_X) .. ", " .. tostring(STATIC_Y) .. ", " .. tostring(STATIC_Z))
+            elseif input.KeyCode == Enum.KeyCode.V then
+                lockedDynamicX = rootPart.Position.X
+                lockedDynamicZ = rootPart.Position.Z
+                rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                rootPart.CFrame = CFrame.new(lockedDynamicX, HEIGHT_V + 3.5, lockedDynamicZ)
+                print("⚡ Teleported straight down to Y: -501")
+            end
+        end
+    end
+end)
+
+-- Trigger B: KEY RELEASED / LET GO
+_G.VoidTeleportConnectionEnded = UserInputService.InputEnded:Connect(function(input, gameProcessed)
+    if activeHotkey and input.KeyCode == activeHotkey then
+        local character = LocalPlayer.Character
+        local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+        
+        activeHotkey = nil
+        
+        -- 🔄 REVERT BACK TO SURFACE IMMEDIATELY
+        if rootPart and savedPositionCFrame then
+            rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            rootPart.CFrame = savedPositionCFrame
+            savedPositionCFrame = nil
+            print("⏪ Key let go! Snapped back to your original map spot.")
+        end
+    end
+end)
