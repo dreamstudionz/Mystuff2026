@@ -1,8 +1,3 @@
-Here is the **complete, fully integrated Oreo's Hub** with the fixed **Legends Aura** inside the Aura Kill tab. 
-
-I have merged all the previous code, added the 20-stud fixed range Legends Aura, included the SafeList option, and ensured all the missing functions (Fly, Grab, Bang, Gym, Protection) are completely defined so the entire script runs smoothly without `nil` reference errors.
-
-```lua
 -- ============================================
 -- OREO'S HUB - FULL SCRIPT (COMPLETE + LEGENDS AURA)
 -- ============================================
@@ -1793,4 +1788,3 @@ end
 -- ============================================
 createKeySystem()
 print("🔑 Key System Loaded")
-```
