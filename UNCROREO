@@ -104,7 +104,7 @@ local function loadOreosHub()
     local function Set(k, v) SAVE[k] = v; SaveData() end
     LoadData()
 
-    -- ✅ CHANGED THEME TO BLUE
+    -- ✅ UPDATED TO BLUE THEME
     local Window = Rayfield:CreateWindow({
         Name = "🍪 Oreo's Hub",
         LoadingTitle = "Oreo's Hub",
@@ -198,7 +198,7 @@ local function loadOreosHub()
         BottomBangFeet = false,
     }
     
-    -- ✅ CHANGED DEFAULT KA RANGE TO 20
+    -- ✅ LEGEND'S 20-STUD RANGE DEFAULT
     local Settings = {
         VoidY = -200,
         VoidHoldTime = 3,
@@ -1704,7 +1704,7 @@ local function loadOreosHub()
     local gymAttachConn = nil
     local gymAnimateScript = nil
     local gymAnimateDisabled = false
-
+    
     local gymLoopConn = nil
     local gymLoopIndex = 1
 
@@ -1935,7 +1935,7 @@ local function loadOreosHub()
             bottomBangAnimateScript = nil
         end
     end
-
+    
     local function startGymLoopTeleport()
         if gymLoopConn then gymLoopConn:Disconnect() end
         gymLoopIndex = 1
@@ -1955,7 +1955,7 @@ local function loadOreosHub()
             gymLoopIndex = gymLoopIndex % #GYM_SLOTS + 1
         end)
     end
-
+    
     local function stopGymLoopTeleport()
         if gymLoopConn then gymLoopConn:Disconnect(); gymLoopConn = nil end
     end
@@ -1984,7 +1984,7 @@ local function loadOreosHub()
     -- 💬 CHAT STYLE TESTER
     -- ============================================
     local TextChatService = game:GetService("TextChatService")
-
+    
     local function transformText(text, style)
         if not text or text == "" then return "" end
         
@@ -2370,6 +2370,274 @@ local function loadOreosHub()
     -- ============================================
     -- TABS (NOW ALL FUNCTIONS ARE DEFINED ABOVE)
     -- ============================================
+    
+    -- CHAT STYLES TAB
+    local ChatStyleTab = Window:CreateTab("💬 Chat Styles")
+    
+    ChatStyleTab:CreateSection("🔤 Message Input")
+    ChatStyleTab:CreateLabel("⚠️ For educational testing only. Use appropriate content.")
+    
+    ChatStyleTab:CreateInput({
+        Name = "Original Message",
+        PlaceholderText = "Type test message here...",
+        RemoveTextAfterFocusLost = false,
+        CurrentValue = "",
+        Flag = "ChatRawInput",
+        Callback = function(text)
+            _G.ChatRawMessage = text
+        end
+    })
+    
+    ChatStyleTab:CreateSection("🎨 Obfuscation Style")
+    ChatStyleTab:CreateLabel("Select a style to preview transformation:")
+    
+    local previewLabel = ChatStyleTab:CreateLabel("Preview: ➜ [empty]")
+    
+    task.spawn(function()
+        while true do
+            task.wait(0.5)
+            local raw = _G.ChatRawMessage or ""
+            local transformed = transformText(raw, _G.ChatCurrentStyle)
+            previewLabel.Text = (transformed ~= "") and ("➜ " .. transformed) or "➜ [empty]"
+        end
+    end)
+    
+    local styles = {"None", "Leetspeak", "Cyrillic", "Zalgo", "UpperCase", "Reverse"}
+    for _, style in ipairs(styles) do
+        ChatStyleTab:CreateButton({
+            Name = style,
+            Callback = function()
+                PlayClickSound()
+                _G.ChatCurrentStyle = style
+                Rayfield:Notify({ 
+                    Title = "🎨 Style Selected", 
+                    Content = "Applied: " .. style, 
+                    Duration = 2, 
+                    Image = 4483362458 
+                })
+            end
+        })
+    end
+    
+    ChatStyleTab:CreateDivider()
+    ChatStyleTab:CreateSection("📤 Send Transformed Message")
+    
+    ChatStyleTab:CreateButton({
+        Name = "📤 Send via TextChatService",
+        Callback = function()
+            local raw = _G.ChatRawMessage or ""
+            if raw:gsub("%s+", "") == "" then
+                Rayfield:Notify({ 
+                    Title = "❌ Error", 
+                    Content = "Please type a message first!", 
+                    Duration = 3, 
+                    Image = 4483362458 
+                })
+                return
+            end
+            
+            local transformed = transformText(raw, _G.ChatCurrentStyle)
+            
+            local success, err = pcall(function()
+                if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+                    local channel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
+                    if channel then
+                        channel:SendAsync(transformed)
+                    else
+                        error("RBXGeneral channel not found")
+                    end
+                else
+                    error("Game not using TextChatService")
+                end
+            end)
+            
+            if success then
+                Rayfield:Notify({ 
+                    Title = "✅ Sent [" .. _G.ChatCurrentStyle .. "]", 
+                    Content = "\"" .. transformed .. "\"", 
+                    Duration = 3, 
+                    Image = 4483362458 
+                })
+                print("[ChatStyles] Sent (" .. _G.ChatCurrentStyle .. "):", transformed)
+            else
+                Rayfield:Notify({ 
+                    Title = "❌ Failed", 
+                    Content = tostring(err), 
+                    Duration = 5, 
+                    Image = 4483362458 
+                })
+                print("[ChatStyles] Error:", err)
+            end
+        end
+    })
+    
+    ChatStyleTab:CreateLabel("💡 Note: Roblox filters may still modify or block transformed text")
+
+    -- GYM ATTACH TAB
+    local GymAttachTab = Window:CreateTab("Gym Attach 🏋️")
+    
+    GymAttachTab:CreateSection("🎯 Target Selection")
+    GymAttachTab:CreateLabel("⚠️ Enter target name for Bottom Bang & Max Inverted Dive")
+    GymAttachTab:CreateInput({
+        Name = "Target Player Name",
+        PlaceholderText = "Enter username...",
+        RemoveTextAfterFocusLost = false,
+        CurrentValue = "",
+        Callback = function(text) 
+            Settings.GymAttachTarget = text 
+        end
+    })
+    
+    GymAttachTab:CreateDivider()
+    GymAttachTab:CreateSection("🦶 Bottom Bang (Under Feet)")
+    GymAttachTab:CreateLabel("⚠️ Targets player below their feet, inverted 179°")
+    GymAttachTab:CreateLabel("✅ Uses same Animate bypass as Gym Attach")
+    
+    GymAttachTab:CreateToggle({
+        Name = "🦶 Enable Bottom Bang Under Feet",
+        CurrentValue = false,
+        Flag = "BottomBangFeetToggle",
+        Callback = function(v)
+            PlayClickSound()
+            Toggles.BottomBangFeet = v
+            startGymFeaturesUnified()
+            sendWebhookLog("🦶 Bottom Bang", (v and "**Enabled** Under Feet" or "**Disabled** Under Feet"), v and 5763719 or 15548997)
+        end
+    })
+    
+    GymAttachTab:CreateSlider({
+        Name = "Depth Below Feet",
+        Range = {2, 30},
+        Increment = 1,
+        Suffix = " studs",
+        CurrentValue = 14,
+        Flag = "BottomBangDepth",
+        Callback = function(v)
+            Settings.BottomBangDepth = v
+            if Toggles.BottomBangFeet then
+                stopBottomBangFeet()
+                task.wait(0.05)
+                startBottomBangFeetLoop()
+            end
+        end
+    })
+    
+    GymAttachTab:CreateLabel("💡 Adjust depth to position correctly under target's feet")
+    
+    GymAttachTab:CreateDivider()
+    GymAttachTab:CreateSection("🦸‍♂️ Maximum Inverted Dive")
+    GymAttachTab:CreateLabel("⚠️ 179° tilt + adjustable height above target's head")
+    GymAttachTab:CreateLabel("✅ Uses separate animate bypass - won't interfere with other modes")
+    
+    GymAttachTab:CreateToggle({
+        Name = "🦸‍♂️ Max Inverted Dive (179°)",
+        CurrentValue = false,
+        Flag = "MaxInvertedDiveToggle",
+        Callback = function(v)
+            PlayClickSound()
+            Toggles.MaxInvertedDive = v
+            if v then 
+                startMaxInvertedDiveLoop() 
+            else 
+                stopMaxInvertedDive() 
+            end
+            sendWebhookLog("🦸‍♂️ Max Inverted Dive", (v and "**Enabled** 179° Dive" or "**Disabled** 179° Dive"), v and 5763719 or 15548997)
+        end
+    })
+    
+    GymAttachTab:CreateSlider({
+        Name = "Dive Height Above Head",
+        Range = {5, 30},
+        Increment = 1,
+        Suffix = " studs",
+        CurrentValue = 14,
+        Flag = "MaxInvertedDiveHeight",
+        Callback = function(v)
+            Settings.MaxInvertedDiveHeight = v
+            if Toggles.MaxInvertedDive then
+                stopMaxInvertedDive()
+                task.wait(0.05)
+                startMaxInvertedDiveLoop()
+            end
+        end
+    })
+    
+    GymAttachTab:CreateLabel("💡 Adjust height to position correctly above target's head")
+    
+    GymAttachTab:CreateDivider()
+    GymAttachTab:CreateSection("🏋️ Gym Roof Attachment")
+    GymAttachTab:CreateLabel("⚠️ Fixed position on gym roof - no target needed")
+    GymAttachTab:CreateLabel("✅ Uses captured gym coordinates + height offset")
+    
+    GymAttachTab:CreateToggle({
+        Name = "🏋️ Enable Gym Roof Attach",
+        CurrentValue = false,
+        Flag = "GymAttachToggle",
+        Callback = function(v)
+            PlayClickSound()
+            Toggles.GymAttach = v
+            startGymFeaturesUnified()
+            sendWebhookLog("🏋️ Gym Attach", (v and "**Enabled** Roof Attach" or "**Disabled** Roof Attach"), v and 5763719 or 15548997)
+        end
+    })
+    
+    GymAttachTab:CreateSlider({
+        Name = "Roof Height Offset",
+        Range = {5, 30},
+        Increment = 1,
+        Suffix = " studs",
+        CurrentValue = 15,
+        Flag = "GymRoofHeight",
+        Callback = function(v)
+            Settings.GymRoofHeight = v
+            if Toggles.GymAttach then
+                stopGymAttach()
+                task.wait(0.05)
+                startGymAttachLoop()
+            end
+        end
+    })
+    
+    GymAttachTab:CreateLabel("💡 Adjust height if clipping through roof or floating too high")
+    
+    GymAttachTab:CreateDivider()
+    GymAttachTab:CreateSection("⚡ Fast Loop Teleport")
+    GymAttachTab:CreateLabel("⚠️ Cycles through all 5 captured gym positions")
+    GymAttachTab:CreateLabel("✅ Zero-delay teleportation with velocity reset")
+    
+    GymAttachTab:CreateToggle({
+        Name = "⚡ Enable Loop Teleport",
+        CurrentValue = false,
+        Flag = "GymLoopTeleportToggle",
+        Callback = function(v)
+            PlayClickSound()
+            Settings.GymLoopTeleportEnabled = v
+            startGymFeaturesUnified()
+            sendWebhookLog("⚡ Gym Loop", (v and "**Enabled** Loop Teleport" or "**Disabled** Loop Teleport"), v and 5763719 or 15548997)
+        end
+    })
+    
+    GymAttachTab:CreateSlider({
+        Name = "Loop Speed",
+        Range = {0.01, 2},
+        Increment = 0.01,
+        Suffix = " seconds",
+        CurrentValue = 0.1,
+        Flag = "GymLoopSpeed",
+        Callback = function(v)
+            Settings.GymLoopSpeed = v
+            if Settings.GymLoopTeleportEnabled then
+                stopGymLoopTeleport()
+                task.wait(0.05)
+                startGymLoopTeleport()
+            end
+        end
+    })
+    
+    GymAttachTab:CreateLabel("💡 Lower values = faster cycling between positions")
+    GymAttachTab:CreateLabel("⚠️ Extreme speeds may cause motion sickness or physics glitches")
+
+    -- HOME TAB
     local HomeTab = Window:CreateTab("Home 🍪")
     HomeTab:CreateSection("Welcome to Oreo's Hub!")
     HomeTab:CreateLabel("🍪 Oreo's Hub 🍪")
@@ -2451,6 +2719,7 @@ local function loadOreosHub()
             sendWebhookLog("⚔️ Kill Aura", (v and "**Enabled** Kill Aura" or "**Disabled** Kill Aura"), v and 5763719 or 15548997)
         end
     })
+    -- ✅ LEGEND 20-STUD RANGE DEFAULT
     AuraKillTab:CreateSlider({
         Name = "Kill Aura Range", Range = {1, 100}, Increment = 1, Suffix = "studs", CurrentValue = 20, Flag = "KARange",
         Callback = function(v) Settings.KARange = v end
@@ -2920,370 +3189,97 @@ local function loadOreosHub()
     })
     GlowBioTab:CreateLabel("🏷️ Name text set once, then glows via SetRPNameColor")
     GlowBioTab:CreateSection("Color Mode")
-    GlowBioTab:CreateButton({
-        Name = "⚫⚪ Black & White",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "black_white" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌈 Rainbow",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🚨 Police (Red & Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "police" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🟠⚫ Orange & Black",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "orange_black" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🟣🔵 Purple & Blue",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "purple_blue" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🟡🟢 Yellow & Green",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "yellow_green" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🔴⚫ Red & Black",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "red_black" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🩷🩵 Pink & Cyan",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "pink_cyan" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🥇🥈 Gold & Silver",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "gold_silver" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🟢💚 Neon Green",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "neon_green" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌋 Lava (Red & Orange)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "lava" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "❄️ Ice (Light Blue & White)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "ice" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌌 Galaxy (Purple & Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "galaxy" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🟢⚫ Matrix (Green & Black)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "matrix" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🩸 Blood (Dark Red & Red)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "blood" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "☢️ Toxic (Lime & Green)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "toxic" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌅 Sunset (Red & Orange)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "sunset" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌊 Ocean (Deep Blue & Teal)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "ocean" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "👑 Royal (Purple & Gold)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "royal" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🔮 Cyberpunk (Magenta & Cyan)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "cyberpunk" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🦩 Flamingo (Pink & Light Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "flamingo" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌿 Mint (Light Green & Teal)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "mint" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🍬 Candy (Pink & Sky Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "candy" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🍑 Peach (Peach & Cream)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "peach" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "💚 Emerald (Emerald & Lime)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "emerald" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌙 Midnight (Navy & Indigo)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "midnight" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌹 Rose Gold (Pink & Gold)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "rose_gold" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "❄️ Arctic (Ice Blue & Deep Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "arctic" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🔥 Fireball (Red-Orange & Yellow)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "fireball" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🐍 Venom (Green & Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "venom" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🍬 Cotton Candy (Pink & Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "cotton_candy" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌊 Dark Ocean (Deep Blue & Teal)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "dark_ocean" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🍒 Cherry (Deep Red & Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "cherry" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🔥 Golden Fire (Gold & Orange)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "golden_fire" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🐚 Deep Sea (Navy & Cyan)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "deep_sea" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "💜 Lavender (Purple & Light Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "lavender" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🪙 Copper (Brown & Orange)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "copper" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "⚡ Plasma (Magenta & Cyan)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "plasma" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌋 Volcano (Dark Red & Orange)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "volcano" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌌 Aurora (Teal & Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "aurora" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌸 Sakura (Pink & Light Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "sakura" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "💗 Neon Pink (Hot Pink & Light Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "neon_pink" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "☢️ Radioactive (Yellow-Green & Green)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "radioactive" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🥷 Stealth (Dark Gray & Gray)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "stealth" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "👑 Golden Royal (Gold & Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "golden_royal" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "❄️ Silver Frost (Silver & Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "silver_frost" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🏝️ Tropical (Teal & Yellow)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "tropical" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🇺🇸 Red White Blue (Red & Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "red_white_blue" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🇮🇪 Green White Orange",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "green_white_orange" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🎃 Halloween (Orange & Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "halloween" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "☢️ Toxic Waste (Lime & Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "toxic_waste" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌸 Cherry Blossom (Pink & Hot Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "cherry_blossom" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "⚡ Electric Blue (Sky & Deep Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "electric_blue" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌅 Sunset Orange (Orange & Red-Orange)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "sunset_orange" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌧️ Purple Rain (Purple & Dark Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "purple_rain" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🥇 Gold Rush (Gold & Dark Gold)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "gold_rush" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🚨 Red Alert (Red & Dark Red)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "red_alert" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🔥 Cyan Fire (Cyan & Teal)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "cyan_fire" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "💥 Magenta Blast (Magenta & Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "magenta_blast" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌿 Mint Condition (Mint & Emerald)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "mint_condition" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌴 Vaporwave (Pink & Cyan)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "vaporwave" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🥷 Black Ops (Black & Dark Gray)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "black_ops" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🔥 White Heat (White & Light Red)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "white_heat" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🟢 Green Screen (Green & Dark Green)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "green_screen" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🧊 Blue Ice (Blue & Light Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "blue_ice" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "💗 Hot Pink (Hot Pink & Light Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "hot_pink" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🐉 Dragon Fire (Red & Gold)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "dragon_fire" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌌 Void Walker (Dark Purple & Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "void_walker" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌈 Rainbow Fast",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow_fast" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌈 Rainbow Slow",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow_slow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌈 Pastel Rainbow",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "pastel_rainbow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🌈 Dark Rainbow",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "dark_rainbow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🎄 Christmas (Red & Green)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "christmas" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🐰 Easter (Pink & Yellow)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "easter" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "💝 Valentine (Red-Pink & Light Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "valentine" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🍀 St. Patrick's (Green & Gold)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "st_patricks" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🇺🇸 4th of July (Red & Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "4th_july" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🦃 Thanksgiving (Orange & Brown)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "thanksgiving" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🎆 New Year (Gold & Silver)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "new_year" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🔴 Cyber Red (Red & Black)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "cyber_red" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🟢 Cyber Green (Green & Black)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "cyber_green" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Golden Glow (Gold & Light Gold)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "golden_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Silver Glow (Silver & White)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "silver_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Purple Glow (Purple & Light Purple)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "purple_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Pink Glow (Pink & Light Pink)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "pink_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Red Glow (Red & Light Red)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "red_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Blue Glow (Blue & Light Blue)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "blue_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Green Glow (Green & Light Green)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "green_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Orange Glow (Orange & Light Orange)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "orange_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "✨ Rainbow Glow (Bright Rainbow)",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow_glow" end
-    })
-    GlowBioTab:CreateButton({
-        Name = "🎨 Custom Color",
-        Callback = function() PlayClickSound(); Settings.BioColorMode = "custom" end
-    })
+    GlowBioTab:CreateButton({ Name = "⚫⚪ Black & White", Callback = function() PlayClickSound(); Settings.BioColorMode = "black_white" end })
+    GlowBioTab:CreateButton({ Name = "🌈 Rainbow", Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow" end })
+    GlowBioTab:CreateButton({ Name = "🚨 Police (Red & Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "police" end })
+    GlowBioTab:CreateButton({ Name = "🟠⚫ Orange & Black", Callback = function() PlayClickSound(); Settings.BioColorMode = "orange_black" end })
+    GlowBioTab:CreateButton({ Name = "🟣🔵 Purple & Blue", Callback = function() PlayClickSound(); Settings.BioColorMode = "purple_blue" end })
+    GlowBioTab:CreateButton({ Name = "🟡🟢 Yellow & Green", Callback = function() PlayClickSound(); Settings.BioColorMode = "yellow_green" end })
+    GlowBioTab:CreateButton({ Name = "🔴⚫ Red & Black", Callback = function() PlayClickSound(); Settings.BioColorMode = "red_black" end })
+    GlowBioTab:CreateButton({ Name = "🩷🩵 Pink & Cyan", Callback = function() PlayClickSound(); Settings.BioColorMode = "pink_cyan" end })
+    GlowBioTab:CreateButton({ Name = "🥇🥈 Gold & Silver", Callback = function() PlayClickSound(); Settings.BioColorMode = "gold_silver" end })
+    GlowBioTab:CreateButton({ Name = "🟢💚 Neon Green", Callback = function() PlayClickSound(); Settings.BioColorMode = "neon_green" end })
+    GlowBioTab:CreateButton({ Name = "🌋 Lava (Red & Orange)", Callback = function() PlayClickSound(); Settings.BioColorMode = "lava" end })
+    GlowBioTab:CreateButton({ Name = "❄️ Ice (Light Blue & White)", Callback = function() PlayClickSound(); Settings.BioColorMode = "ice" end })
+    GlowBioTab:CreateButton({ Name = "🌌 Galaxy (Purple & Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "galaxy" end })
+    GlowBioTab:CreateButton({ Name = "🟢⚫ Matrix (Green & Black)", Callback = function() PlayClickSound(); Settings.BioColorMode = "matrix" end })
+    GlowBioTab:CreateButton({ Name = "🩸 Blood (Dark Red & Red)", Callback = function() PlayClickSound(); Settings.BioColorMode = "blood" end })
+    GlowBioTab:CreateButton({ Name = "☢️ Toxic (Lime & Green)", Callback = function() PlayClickSound(); Settings.BioColorMode = "toxic" end })
+    GlowBioTab:CreateButton({ Name = "🌅 Sunset (Red & Orange)", Callback = function() PlayClickSound(); Settings.BioColorMode = "sunset" end })
+    GlowBioTab:CreateButton({ Name = "🌊 Ocean (Deep Blue & Teal)", Callback = function() PlayClickSound(); Settings.BioColorMode = "ocean" end })
+    GlowBioTab:CreateButton({ Name = "👑 Royal (Purple & Gold)", Callback = function() PlayClickSound(); Settings.BioColorMode = "royal" end })
+    GlowBioTab:CreateButton({ Name = "🔮 Cyberpunk (Magenta & Cyan)", Callback = function() PlayClickSound(); Settings.BioColorMode = "cyberpunk" end })
+    GlowBioTab:CreateButton({ Name = "🦩 Flamingo (Pink & Light Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "flamingo" end })
+    GlowBioTab:CreateButton({ Name = "🌿 Mint (Light Green & Teal)", Callback = function() PlayClickSound(); Settings.BioColorMode = "mint" end })
+    GlowBioTab:CreateButton({ Name = "🍬 Candy (Pink & Sky Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "candy" end })
+    GlowBioTab:CreateButton({ Name = "🍑 Peach (Peach & Cream)", Callback = function() PlayClickSound(); Settings.BioColorMode = "peach" end })
+    GlowBioTab:CreateButton({ Name = "💚 Emerald (Emerald & Lime)", Callback = function() PlayClickSound(); Settings.BioColorMode = "emerald" end })
+    GlowBioTab:CreateButton({ Name = "🌙 Midnight (Navy & Indigo)", Callback = function() PlayClickSound(); Settings.BioColorMode = "midnight" end })
+    GlowBioTab:CreateButton({ Name = "🌹 Rose Gold (Pink & Gold)", Callback = function() PlayClickSound(); Settings.BioColorMode = "rose_gold" end })
+    GlowBioTab:CreateButton({ Name = "❄️ Arctic (Ice Blue & Deep Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "arctic" end })
+    GlowBioTab:CreateButton({ Name = "🔥 Fireball (Red-Orange & Yellow)", Callback = function() PlayClickSound(); Settings.BioColorMode = "fireball" end })
+    GlowBioTab:CreateButton({ Name = "🐍 Venom (Green & Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "venom" end })
+    GlowBioTab:CreateButton({ Name = "🍬 Cotton Candy (Pink & Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "cotton_candy" end })
+    GlowBioTab:CreateButton({ Name = "🌊 Dark Ocean (Deep Blue & Teal)", Callback = function() PlayClickSound(); Settings.BioColorMode = "dark_ocean" end })
+    GlowBioTab:CreateButton({ Name = "🍒 Cherry (Deep Red & Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "cherry" end })
+    GlowBioTab:CreateButton({ Name = "🔥 Golden Fire (Gold & Orange)", Callback = function() PlayClickSound(); Settings.BioColorMode = "golden_fire" end })
+    GlowBioTab:CreateButton({ Name = "🐚 Deep Sea (Navy & Cyan)", Callback = function() PlayClickSound(); Settings.BioColorMode = "deep_sea" end })
+    GlowBioTab:CreateButton({ Name = "💜 Lavender (Purple & Light Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "lavender" end })
+    GlowBioTab:CreateButton({ Name = "🪙 Copper (Brown & Orange)", Callback = function() PlayClickSound(); Settings.BioColorMode = "copper" end })
+    GlowBioTab:CreateButton({ Name = "⚡ Plasma (Magenta & Cyan)", Callback = function() PlayClickSound(); Settings.BioColorMode = "plasma" end })
+    GlowBioTab:CreateButton({ Name = "🌋 Volcano (Dark Red & Orange)", Callback = function() PlayClickSound(); Settings.BioColorMode = "volcano" end })
+    GlowBioTab:CreateButton({ Name = "🌌 Aurora (Teal & Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "aurora" end })
+    GlowBioTab:CreateButton({ Name = "🌸 Sakura (Pink & Light Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "sakura" end })
+    GlowBioTab:CreateButton({ Name = "💗 Neon Pink (Hot Pink & Light Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "neon_pink" end })
+    GlowBioTab:CreateButton({ Name = "☢️ Radioactive (Yellow-Green & Green)", Callback = function() PlayClickSound(); Settings.BioColorMode = "radioactive" end })
+    GlowBioTab:CreateButton({ Name = "🥷 Stealth (Dark Gray & Gray)", Callback = function() PlayClickSound(); Settings.BioColorMode = "stealth" end })
+    GlowBioTab:CreateButton({ Name = "👑 Golden Royal (Gold & Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "golden_royal" end })
+    GlowBioTab:CreateButton({ Name = "❄️ Silver Frost (Silver & Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "silver_frost" end })
+    GlowBioTab:CreateButton({ Name = "🏝️ Tropical (Teal & Yellow)", Callback = function() PlayClickSound(); Settings.BioColorMode = "tropical" end })
+    GlowBioTab:CreateButton({ Name = "🇺🇸 Red White Blue (Red & Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "red_white_blue" end })
+    GlowBioTab:CreateButton({ Name = "🇮🇪 Green White Orange", Callback = function() PlayClickSound(); Settings.BioColorMode = "green_white_orange" end })
+    GlowBioTab:CreateButton({ Name = "🎃 Halloween (Orange & Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "halloween" end })
+    GlowBioTab:CreateButton({ Name = "☢️ Toxic Waste (Lime & Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "toxic_waste" end })
+    GlowBioTab:CreateButton({ Name = "🌸 Cherry Blossom (Pink & Hot Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "cherry_blossom" end })
+    GlowBioTab:CreateButton({ Name = "⚡ Electric Blue (Sky & Deep Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "electric_blue" end })
+    GlowBioTab:CreateButton({ Name = "🌅 Sunset Orange (Orange & Red-Orange)", Callback = function() PlayClickSound(); Settings.BioColorMode = "sunset_orange" end })
+    GlowBioTab:CreateButton({ Name = "🌧️ Purple Rain (Purple & Dark Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "purple_rain" end })
+    GlowBioTab:CreateButton({ Name = "🥇 Gold Rush (Gold & Dark Gold)", Callback = function() PlayClickSound(); Settings.BioColorMode = "gold_rush" end })
+    GlowBioTab:CreateButton({ Name = "🚨 Red Alert (Red & Dark Red)", Callback = function() PlayClickSound(); Settings.BioColorMode = "red_alert" end })
+    GlowBioTab:CreateButton({ Name = "🔥 Cyan Fire (Cyan & Teal)", Callback = function() PlayClickSound(); Settings.BioColorMode = "cyan_fire" end })
+    GlowBioTab:CreateButton({ Name = "💥 Magenta Blast (Magenta & Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "magenta_blast" end })
+    GlowBioTab:CreateButton({ Name = "🌿 Mint Condition (Mint & Emerald)", Callback = function() PlayClickSound(); Settings.BioColorMode = "mint_condition" end })
+    GlowBioTab:CreateButton({ Name = "🌴 Vaporwave (Pink & Cyan)", Callback = function() PlayClickSound(); Settings.BioColorMode = "vaporwave" end })
+    GlowBioTab:CreateButton({ Name = "🥷 Black Ops (Black & Dark Gray)", Callback = function() PlayClickSound(); Settings.BioColorMode = "black_ops" end })
+    GlowBioTab:CreateButton({ Name = "🔥 White Heat (White & Light Red)", Callback = function() PlayClickSound(); Settings.BioColorMode = "white_heat" end })
+    GlowBioTab:CreateButton({ Name = "🟢 Green Screen (Green & Dark Green)", Callback = function() PlayClickSound(); Settings.BioColorMode = "green_screen" end })
+    GlowBioTab:CreateButton({ Name = "🧊 Blue Ice (Blue & Light Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "blue_ice" end })
+    GlowBioTab:CreateButton({ Name = "💗 Hot Pink (Hot Pink & Light Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "hot_pink" end })
+    GlowBioTab:CreateButton({ Name = "🐉 Dragon Fire (Red & Gold)", Callback = function() PlayClickSound(); Settings.BioColorMode = "dragon_fire" end })
+    GlowBioTab:CreateButton({ Name = "🌌 Void Walker (Dark Purple & Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "void_walker" end })
+    GlowBioTab:CreateButton({ Name = "🌈 Rainbow Fast", Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow_fast" end })
+    GlowBioTab:CreateButton({ Name = "🌈 Rainbow Slow", Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow_slow" end })
+    GlowBioTab:CreateButton({ Name = "🌈 Pastel Rainbow", Callback = function() PlayClickSound(); Settings.BioColorMode = "pastel_rainbow" end })
+    GlowBioTab:CreateButton({ Name = "🌈 Dark Rainbow", Callback = function() PlayClickSound(); Settings.BioColorMode = "dark_rainbow" end })
+    GlowBioTab:CreateButton({ Name = "🎄 Christmas (Red & Green)", Callback = function() PlayClickSound(); Settings.BioColorMode = "christmas" end })
+    GlowBioTab:CreateButton({ Name = "🐰 Easter (Pink & Yellow)", Callback = function() PlayClickSound(); Settings.BioColorMode = "easter" end })
+    GlowBioTab:CreateButton({ Name = "💝 Valentine (Red-Pink & Light Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "valentine" end })
+    GlowBioTab:CreateButton({ Name = "🍀 St. Patrick's (Green & Gold)", Callback = function() PlayClickSound(); Settings.BioColorMode = "st_patricks" end })
+    GlowBioTab:CreateButton({ Name = "🇺🇸 4th of July (Red & Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "4th_july" end })
+    GlowBioTab:CreateButton({ Name = "🦃 Thanksgiving (Orange & Brown)", Callback = function() PlayClickSound(); Settings.BioColorMode = "thanksgiving" end })
+    GlowBioTab:CreateButton({ Name = "🎆 New Year (Gold & Silver)", Callback = function() PlayClickSound(); Settings.BioColorMode = "new_year" end })
+    GlowBioTab:CreateButton({ Name = "🔴 Cyber Red (Red & Black)", Callback = function() PlayClickSound(); Settings.BioColorMode = "cyber_red" end })
+    GlowBioTab:CreateButton({ Name = "🟢 Cyber Green (Green & Black)", Callback = function() PlayClickSound(); Settings.BioColorMode = "cyber_green" end })
+    GlowBioTab:CreateButton({ Name = "✨ Golden Glow (Gold & Light Gold)", Callback = function() PlayClickSound(); Settings.BioColorMode = "golden_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Silver Glow (Silver & White)", Callback = function() PlayClickSound(); Settings.BioColorMode = "silver_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Purple Glow (Purple & Light Purple)", Callback = function() PlayClickSound(); Settings.BioColorMode = "purple_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Pink Glow (Pink & Light Pink)", Callback = function() PlayClickSound(); Settings.BioColorMode = "pink_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Red Glow (Red & Light Red)", Callback = function() PlayClickSound(); Settings.BioColorMode = "red_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Blue Glow (Blue & Light Blue)", Callback = function() PlayClickSound(); Settings.BioColorMode = "blue_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Green Glow (Green & Light Green)", Callback = function() PlayClickSound(); Settings.BioColorMode = "green_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Orange Glow (Orange & Light Orange)", Callback = function() PlayClickSound(); Settings.BioColorMode = "orange_glow" end })
+    GlowBioTab:CreateButton({ Name = "✨ Rainbow Glow (Bright Rainbow)", Callback = function() PlayClickSound(); Settings.BioColorMode = "rainbow_glow" end })
+    GlowBioTab:CreateButton({ Name = "🎨 Custom Color", Callback = function() PlayClickSound(); Settings.BioColorMode = "custom" end })
     GlowBioTab:CreateLabel("🌈 All classic modes — click any to switch instantly")
     GlowBioTab:CreateSection("Glow Speed")
     GlowBioTab:CreateSlider({
