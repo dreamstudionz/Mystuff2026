@@ -1,5 +1,6 @@
 -- ============================================
--- OREO'S HUB - FULL SCRIPT (LEGEND KA + BLUE THEME)
+-- OREO'S HUB - COMPLETE FIXED VERSION
+-- Integrated Legend's 20-Stud Aura Kill + Blue Theme
 -- All functions defined BEFORE tabs to prevent nil reference errors
 -- ============================================
 local Players = game:GetService("Players")
