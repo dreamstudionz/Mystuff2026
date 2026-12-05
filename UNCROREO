@@ -1,5 +1,5 @@
 -- ============================================
--- OREO'S HUB - FULL SCRIPT (FIXED CALLBACK ERRORS)
+-- OREO'S HUB - FULL SCRIPT (GREEN THEME)
 -- All functions defined BEFORE tabs to prevent nil reference errors
 -- ============================================
 local Players = game:GetService("Players")
@@ -104,12 +104,12 @@ local function loadOreosHub()
     local function Set(k, v) SAVE[k] = v; SaveData() end
     LoadData()
 
-    -- ✅ UPDATED TO BLUE THEME
+    -- ✅ UPDATED TO GREEN THEME
     local Window = Rayfield:CreateWindow({
         Name = "🍪 Oreo's Hub",
         LoadingTitle = "Oreo's Hub",
         LoadingSubtitle = "Loading...",
-        Theme = "Blue", 
+        Theme = "Nature", -- Nature is Rayfield's official Green/Emerald theme
         ConfigurationSaving = { Enabled = true, FolderName = "OreosHub", FileName = "Main" },
         KeySystem = false
     })
@@ -677,7 +677,7 @@ local function loadOreosHub()
         outline.Name = "SkyOutline"
         outline.Adornee = plat
         outline.LineThickness = 0.1
-        outline.Color3 = Color3.fromRGB(160, 100, 255)
+        outline.Color3 = Color3.fromRGB(0, 255, 100) -- ✅ GREEN OUTLINE
         outline.Transparency = 0.7
         outline.Parent = plat
 
@@ -921,7 +921,7 @@ local function loadOreosHub()
         nameLabel.Position = UDim2.new(0, 0, 0, 0)
         nameLabel.BackgroundTransparency = 1
         nameLabel.Text = player.Name
-        nameLabel.TextColor3 = Color3.fromRGB(200, 160, 255)
+        nameLabel.TextColor3 = Color3.fromRGB(100, 255, 150) -- ✅ GREEN NAME TEXT
         nameLabel.Font = Enum.Font.GothamBold
         nameLabel.TextSize = 14
         nameLabel.TextStrokeTransparency = 0
@@ -2719,7 +2719,6 @@ local function loadOreosHub()
             sendWebhookLog("⚔️ Kill Aura", (v and "**Enabled** Kill Aura" or "**Disabled** Kill Aura"), v and 5763719 or 15548997)
         end
     })
-    -- ✅ LEGEND 20-STUD RANGE DEFAULT
     AuraKillTab:CreateSlider({
         Name = "Kill Aura Range", Range = {1, 100}, Increment = 1, Suffix = "studs", CurrentValue = 20, Flag = "KARange",
         Callback = function(v) Settings.KARange = v end
@@ -3485,7 +3484,7 @@ local function loadOreosHub()
     })
 
     SettingsTab:CreateLabel("📏 Shows username + stud distance above every player's head")
-    SettingsTab:CreateLabel("🟣 Username in purple | Distance color: 🔴<10 🟡<30 🟢<100 ⚪far")
+    SettingsTab:CreateLabel("🟢 Username in green | Distance color: 🔴<10 🟡<30 🟢<100 ⚪far")
     SettingsTab:CreateLabel("⚠️ Visual only — nobody else sees it")
 
     SettingsTab:CreateDivider()
@@ -3538,7 +3537,7 @@ local function loadOreosHub()
         outline.Name = "SkyOutline"
         outline.Adornee = plat
         outline.LineThickness = 0.1
-        outline.Color3 = Color3.fromRGB(160, 100, 255)
+        outline.Color3 = Color3.fromRGB(0, 255, 100) -- ✅ GREEN OUTLINE
         outline.Transparency = 0.7
         outline.Parent = plat
 
@@ -3710,7 +3709,7 @@ local function loadOreosHub()
 end
 
 -- ============================================
--- KEY SYSTEM GUI
+-- KEY SYSTEM GUI (GREEN THEME)
 -- ============================================
 local function createKeySystem()
     local gui = Instance.new("ScreenGui")
@@ -3725,13 +3724,13 @@ local function createKeySystem()
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(0, 400, 0, 250)
     frame.Position = UDim2.new(0.5, -200, 0.5, -125)
-    frame.BackgroundColor3 = Color3.fromRGB(20, 15, 35)
+    frame.BackgroundColor3 = Color3.fromRGB(10, 25, 15) -- ✅ DARK GREEN TINT
     frame.BorderSizePixel = 0
     frame.Parent = gui
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
 
     local stroke = Instance.new("UIStroke")
-    stroke.Color = Color3.fromRGB(160, 100, 255)
+    stroke.Color = Color3.fromRGB(0, 255, 100) -- ✅ BRIGHT GREEN STROKE
     stroke.Thickness = 1.5
     stroke.Transparency = 0.3
     stroke.Parent = frame
@@ -3740,8 +3739,8 @@ local function createKeySystem()
     updateTag.Size = UDim2.new(0, 300, 0, 12)
     updateTag.Position = UDim2.new(0, 20, 0, 8)
     updateTag.BackgroundTransparency = 1
-    updateTag.Text = "🆕 Chat Styles + Gym Loop Teleport + Fixed Callbacks"
-    updateTag.TextColor3 = Color3.fromRGB(180, 130, 255)
+    updateTag.Text = "🆕 Chat Styles + Gym Loop Teleport + Green Theme"
+    updateTag.TextColor3 = Color3.fromRGB(100, 255, 150) -- ✅ LIGHT GREEN TEXT
     updateTag.Font = Enum.Font.GothamBold
     updateTag.TextSize = 10
     updateTag.TextXAlignment = Enum.TextXAlignment.Left
@@ -3763,7 +3762,7 @@ local function createKeySystem()
     subtitle.Position = UDim2.new(0, 20, 0, 52)
     subtitle.BackgroundTransparency = 1
     subtitle.Text = CONFIG.Subtitle
-    subtitle.TextColor3 = Color3.fromRGB(190, 180, 210)
+    subtitle.TextColor3 = Color3.fromRGB(180, 210, 180) -- ✅ GREENISH GRAY
     subtitle.TextXAlignment = Enum.TextXAlignment.Left
     subtitle.Font = Enum.Font.Gotham
     subtitle.TextSize = 12
@@ -3772,7 +3771,7 @@ local function createKeySystem()
     local inputFrame = Instance.new("Frame")
     inputFrame.Size = UDim2.new(1, -40, 0, 40)
     inputFrame.Position = UDim2.new(0, 20, 0, 90)
-    inputFrame.BackgroundColor3 = Color3.fromRGB(40, 30, 60)
+    inputFrame.BackgroundColor3 = Color3.fromRGB(20, 45, 25) -- ✅ DARK GREEN INPUT BG
     inputFrame.BorderSizePixel = 0
     inputFrame.Parent = frame
     Instance.new("UICorner", inputFrame).CornerRadius = UDim.new(0, 8)
@@ -3782,7 +3781,7 @@ local function createKeySystem()
     keyInput.Position = UDim2.new(0, 10, 0, 0)
     keyInput.BackgroundTransparency = 1
     keyInput.PlaceholderText = CONFIG.PlaceholderText
-    keyInput.PlaceholderColor3 = Color3.fromRGB(140, 130, 160)
+    keyInput.PlaceholderColor3 = Color3.fromRGB(100, 160, 120)
     keyInput.Text = ""
     keyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
     keyInput.TextXAlignment = Enum.TextXAlignment.Left
@@ -3794,7 +3793,7 @@ local function createKeySystem()
     local submitBtn = Instance.new("TextButton")
     submitBtn.Size = UDim2.new(1, -40, 0, 40)
     submitBtn.Position = UDim2.new(0, 20, 0, 148)
-    submitBtn.BackgroundColor3 = Color3.fromRGB(160, 100, 255)
+    submitBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 80) -- ✅ GREEN BUTTON
     submitBtn.Text = "SUBMIT"
     submitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
     submitBtn.Font = Enum.Font.GothamBold
@@ -3848,7 +3847,7 @@ local function createKeySystem()
     closeBtn.Position = UDim2.new(1, -40, 0, 10)
     closeBtn.BackgroundTransparency = 1
     closeBtn.Text = "✕"
-    closeBtn.TextColor3 = Color3.fromRGB(190, 170, 220)
+    closeBtn.TextColor3 = Color3.fromRGB(150, 220, 150) -- ✅ GREEN CLOSE BTN
     closeBtn.Font = Enum.Font.GothamBold
     closeBtn.TextSize = 18
     closeBtn.Parent = frame
